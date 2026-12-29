@@ -788,6 +788,7 @@ void Search::Worker::do_move(
 
 void Search::Worker::do_null_move(Position& pos, Stack* const ss) {
     pos.do_null_move();
+    ss->laterality                    = 0;
     ss->currentMove                   = Move::null();
     ss->continuationHistory           = &continuationHistory[0][0][NO_PIECE][0];
     ss->continuationCorrectionHistory = &continuationCorrectionHistory[NO_PIECE][0];
@@ -1185,6 +1186,8 @@ Value Search::Worker::search(
         MovePicker mp(pos, ttData.move, probCutBeta - ss->staticEval, &captureHistory);
         Depth      probCutDepth = depth - (improving ? 5 : 3);
 
+        ss->laterality = (ss - 1)->laterality;
+
         while ((move = mp.next_move()) != Move::none())
         {
             assert(move.is_ok());
@@ -1424,6 +1427,9 @@ moves_loop:  // When in check, search starts here
 
         u64 nodeCount = rootNode ? u64(nodes) : 0;
 
+        // Track how many late moves led to the new position
+        ss->laterality = (ss - 1)->laterality + std::max(int(msb(moveCount)) - 1, 0);
+
         // Step 17. Make the move
         do_move(pos, move, givesCheck, capture, *ss);
 
@@ -1444,6 +1450,10 @@ moves_loop:  // When in check, search starts here
 
             r -= moveCount * 70;
             r -= std::abs(correctionValue) / 25622;
+
+            // Reduce more in lines reached through late moves, less near the main line
+            if (!PvNode)
+                r += 32 * ss->laterality - 96;
 
             // Increase reduction for cut nodes
             if (cutNode)
