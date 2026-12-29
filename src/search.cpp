@@ -1186,6 +1186,7 @@ Value Search::Worker::search(
         MovePicker mp(pos, ttData.move, probCutBeta - ss->staticEval, &captureHistory);
         Depth      probCutDepth = depth - (improving ? 5 : 3);
 
+        // ProbCut moves do not count as late moves
         ss->laterality = (ss - 1)->laterality;
 
         while ((move = mp.next_move()) != Move::none())
