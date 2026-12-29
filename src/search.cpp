@@ -1330,8 +1330,9 @@ moves_loop:  // When in check, search starts here
                 // (*Scaler): Generally, lower divisors scale well
                 lmrDepth += lmr_history(history, depth);
 
-                Value futilityValue =
-                  ss->staticEval + 112 * lmrDepth + 86 * (ss->staticEval > alpha) + 152;
+                Value futilityValue = ss->staticEval + 112 * lmrDepth
+                                    + 86 * (ss->staticEval > alpha)
+                                    - std::abs(correctionValue) / 150000 + 181;
 
                 // Futility pruning: parent node
                 // (*Scaler): Generally, more frequent futility pruning scales well
