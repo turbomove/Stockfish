@@ -967,9 +967,10 @@ Value Search::Worker::search(
     improving                = ss->staticEval > (ss - 2)->staticEval;
     opponentWorsening        = staticEvalDiff > 0;
 
-    // Hindsight adjustment of reductions based on static evaluation difference
-    if (priorReduction >= 3 && !opponentWorsening)
-        depth++;
+    // Hindsight adjustment of reductions. A reduced search without a TT move is
+    // unreliable, unless the static evaluation clearly beats beta.
+    if (priorReduction >= 1 && !ttData.move && ss->staticEval < beta + 25)
+        depth += 2;
     if (priorReduction >= 2 && depth >= 2 && staticEvalDiff > 166)
         depth--;
 
