@@ -181,6 +181,7 @@ class AffineTransform {
         return hashValue;
     }
 
+   public:
     static constexpr IndexType get_weight_index_scrambled(IndexType i) {
         IndexType inputIndex = i % PaddedInputDimensions;
 
