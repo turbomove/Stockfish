@@ -1,0 +1,28 @@
+# Builds the last-layer-tune branch on Linux and checks it. No games are played here.
+name: Linux build
+on:
+  push:
+    branches: [lab-tools]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        comp: [gcc, clang]
+        arch: [x86-64-avx2, x86-64-sse41-popcnt]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: last-layer-tune
+          persist-credentials: false
+      - run: make -C src -j4 build ARCH=${{ matrix.arch }} COMP=${{ matrix.comp }}
+      - name: check
+        working-directory: src
+        run: |
+          echo "options: $(echo quit | ./stockfish | grep -c '^ll')"
+          ./stockfish bench 2>&1 | grep "Nodes searched"
+          printf 'setoption name llW[0][0] value 100\nsetoption name llW[6][11] value 50\nsetoption name llB[7] value 2000\nbench 16 1 11\nquit\n' | ./stockfish 2>&1 | grep "Nodes searched"
