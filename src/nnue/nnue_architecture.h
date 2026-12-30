@@ -49,6 +49,8 @@ constexpr int       L3 = 32;
 constexpr IndexType RawLayerStacks = 192;
 constexpr IndexType LayerStacks    = RawLayerStacks;
 
+i32 last_layer_change(int stack, const u8* in);
+
 struct NetworkArchitecture {
     static constexpr IndexType TransformedFeatureDimensions = L1;
     static constexpr int       FC_0_OUTPUTS                 = L2;
@@ -87,7 +89,7 @@ struct NetworkArchitecture {
     }
 
     i32 propagate(const TransformedFeatureType* transformedFeatures,
-                  const NNZInfo<L1>&            nnzInfo) const {
+                  const NNZInfo<L1>&            nnzInfo, int stack) const {
         alignas(CacheLineSize) typename decltype(fc_0)::OutputBuffer fc_0_out;
         alignas(CacheLineSize) typename decltype(fc_1)::OutputBuffer fc_1_out;
         alignas(CacheLineSize) typename decltype(fc_2)::OutputBuffer fc_2_out;
@@ -115,6 +117,7 @@ struct NetworkArchitecture {
 
         static_assert(FC_0_OUTPUTS >= 2);
         i32 fwdOut = fc_2_out[0];
+        fwdOut += last_layer_change(stack, concat_buffer);
         i32 skip_0 = fc_0_out[FC_0_OUTPUTS - 2] - fc_0_out[FC_0_OUTPUTS - 1];
         fwdOut += skip_0;
 
