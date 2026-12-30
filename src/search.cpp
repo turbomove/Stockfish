@@ -1160,8 +1160,11 @@ Value Search::Worker::search(
             }
         }
         // If the null move search only just failed low, a real move is likely
-        // to hold beta, so search the rest of the node one ply shallower.
-        else if (nullValue >= beta - 57 && depth >= 2)
+        // to hold beta, so search the rest of the node shallower. At high depth this
+        // needs a TT upper bound.
+        else if (depth >= 14 && ttData.bound == BOUND_UPPER && nullValue >= beta - 172)
+            depth -= 2 + (priorReduction >= 1 || ss->ply < 8 || pos.count<ALL_PIECES>() >= 26);
+        else if (depth >= 2 && depth < 6 && nullValue >= beta - 57)
             depth--;
     }
 
